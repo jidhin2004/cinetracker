@@ -1,0 +1,18 @@
+{% extends 'movies/base.html' %}
+
+{% block title %}Clear Catalog - CineTracker{% endblock %}
+
+{% block content %}
+<div class="form-container" style="max-width: 600px; text-align: center;">
+    <h1 style="color: var(--danger); margin-bottom: 2rem;">Clear Entire Catalog?</h1>
+    <p style="margin-bottom: 3rem; font-size: 1.1rem; color: var(--text-secondary);">
+        This action will permanently delete <strong>EVERY</strong> movie from the Explorer catalog. This cannot be undone.
+    </p>
+
+    <form method="post" style="display: flex; flex-direction: column; gap: 1rem;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger" style="padding: 1rem; font-size: 1.2rem;">Yes, Clear All Movies</button>
+        <a href="{% url 'movie_list' %}" class="btn" style="padding: 1rem;">Cancel</a>
+    </form>
+</div>
+{% endblock %}

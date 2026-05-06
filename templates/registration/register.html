@@ -1,0 +1,37 @@
+{% extends 'movies/base.html' %}
+
+{% block title %}Join CineTracker{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-title" style="text-align: center; margin-bottom: 2.5rem;">
+        <h2 style="font-size: 2.5rem; margin-bottom: 0.5rem; letter-spacing: -1px;">Join CineTracker</h2>
+        <p style="color: var(--text-secondary); font-size: 1.1rem;">Start your personal cinema journey today.</p>
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        {% for field in form %}
+        <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+                <span class="helptext">{{ field.help_text }}</span>
+            {% endif %}
+            {% if field.errors %}
+                <div style="color: var(--danger); font-size: 0.85rem; margin-top: 0.25rem;">
+                    {{ field.errors.0 }}
+                </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.75rem; margin-top: 1rem;">Create Account</button>
+    </form>
+    
+    <div class="auth-links">
+        Already have an account? <a href="{% url 'login' %}">Log In</a>
+    </div>
+</div>
+{% endblock %}

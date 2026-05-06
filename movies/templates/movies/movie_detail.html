@@ -1,0 +1,73 @@
+{% extends 'movies/base.html' %}
+
+{% block title %}{{ movie.title }} - CineTracker{% endblock %}
+
+{% block content %}
+<div class="detail-container" style="max-width: 900px; margin: 0 auto; padding: 4rem 2rem;">
+    <div style="width: 100%;">
+        {% if in_watchlist %}
+            <span class="status-badge status-{{ watchlist_item.status }}" style="margin-bottom: 1.5rem; display: inline-block;">
+                {{ watchlist_item.get_status_display }}
+            </span>
+        {% endif %}
+        <div class="movie-year" style="font-size: 1.25rem; font-weight: 800; color: var(--accent-color); margin-bottom: 0.5rem;">{{ movie.release_year }}</div>
+        <h1 style="font-size: 4rem; margin-bottom: 1.5rem; letter-spacing: -2px; line-height: 1.1; font-weight: 950;">{{ movie.title }}</h1>
+        <p style="font-size: 1.3rem; color: var(--text-secondary); line-height: 1.8; margin-bottom: 3rem; background: rgba(255,255,255,0.03); padding: 2rem; border-radius: 16px; border: 1px solid var(--glass-border);">{{ movie.description }}</p>
+        
+        <div class="detail-actions" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+            {% if user.is_authenticated and not user.is_staff %}
+                {% if in_watchlist %}
+                    <a href="{% url 'edit_watchlist_item' watchlist_item.pk %}" class="btn" style="background: rgba(251, 191, 36, 0.1); color: var(--accent-color); font-weight: 700;">Manage Entry</a>
+                    <form action="{% url 'remove_from_watchlist' movie.pk %}" method="post" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger" style="background: rgba(239, 68, 68, 0.1); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.2);">− Remove</button>
+                    </form>
+                {% else %}
+                    <form action="{% url 'add_to_watchlist' movie.pk %}" method="post" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary" style="padding: 1rem 2rem; font-weight: 800; font-size: 1rem;">+ Add to Watchlist</button>
+                    </form>
+                {% endif %}
+            {% endif %}
+
+            {% if user.is_staff %}
+                <a href="{% url 'movie_update' movie.pk %}" class="btn" style="background: var(--bg-secondary); border: 1px solid var(--glass-border);">Edit Title</a>
+                <a href="{% url 'movie_delete' movie.pk %}" class="btn btn-danger" style="background: rgba(239, 68, 68, 0.2);">Delete Movie</a>
+            {% endif %}
+            
+            <a href="{% url 'review_create' movie.pk %}" class="btn" style="padding: 0.8rem 1.5rem; background: transparent; border: 1px solid var(--glass-border);">Write Review</a>
+        </div>
+    </div>
+</div>
+
+<div class="reviews-section">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2rem;">
+        <h2>Community Reviews</h2>
+        <span style="color: var(--text-secondary);">{{ reviews.count }} review{{ reviews.count|pluralize }}</span>
+    </div>
+
+    {% for review in reviews %}
+        <div class="review-card">
+            <div class="review-meta">
+                <span class="review-author">{% if review.user %}{{ review.user.username }}{% else %}Anonymous{% endif %}</span>
+                <span class="review-date">{{ review.created_at|date:"M d, Y" }}</span>
+            </div>
+            <div class="review-rating">
+                <span style="color: #fbbf24;">★</span> {{ review.rating }} / 5
+            </div>
+            <p class="review-text" style="margin-top: 1.5rem; color: #e2e8f0;">{{ review.review_text }}</p>
+            
+            {% if user == review.user or user.is_staff %}
+                <form action="{% url 'review_delete' review.pk %}" method="post" style="margin-top: 1.5rem;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger" style="padding: 0.3rem 0.6rem; font-size: 0.75rem; border-radius: 4px;">Delete My Review</button>
+                </form>
+            {% endif %}
+        </div>
+    {% empty %}
+        <div style="text-align: center; padding: 3rem; background: rgba(255, 255, 255, 0.02); border-radius: 12px;">
+            <p style="color: var(--text-secondary);">No reviews yet. Be the first to share your thoughts!</p>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

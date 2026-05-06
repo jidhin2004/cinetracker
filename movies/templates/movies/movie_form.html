@@ -1,0 +1,27 @@
+{% extends 'movies/base.html' %}
+
+{% block title %}{{ title }} - MovieWatch{% endblock %}
+
+{% block content %}
+<div class="card card-form">
+    <h2 style="margin-bottom: 1.5rem; color: var(--text-main);">{{ title }}</h2>
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+            <div style="color: var(--danger); font-size: 0.85rem; margin-top: 0.3rem;">
+                {{ field.errors }}
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary">Save Movie</button>
+            <a href="{% if movie %}{% url 'movie_detail' movie.pk %}{% else %}{% url 'movie_list' %}{% endif %}" class="btn">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

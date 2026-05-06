@@ -1,0 +1,45 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CineTracker{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'movies/styles.css' %}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <a href="{% url 'movie_list' %}">Cine<span>Tracker</span></a>
+        </div>
+        <div class="nav-links" style="display: flex; align-items: center; gap: 2rem;">
+            {% if user.is_staff %}
+                <a href="{% url 'movie_create' %}" class="btn btn-primary" style="padding: 0.5rem 1.25rem; font-size: 0.85rem; border-radius: 10px;">+ Add Movie</a>
+            {% endif %}
+            <a href="{% url 'movie_list' %}" class="{% if request.resolver_match.url_name == 'movie_list' %}active{% endif %}" style="text-decoration: none; color: inherit;">Explore</a>
+            {% if user.is_authenticated and not user.is_staff %}
+                <a href="{% url 'watchlist' %}" class="{% if request.resolver_match.url_name == 'watchlist' %}active{% endif %}" style="text-decoration: none; color: inherit;">My Watchlist</a>
+            {% endif %}
+            {% if user.is_authenticated %}
+                <div style="height: 24px; width: 1px; background: var(--glass-border);"></div>
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <span style="color: var(--text-primary); font-weight: 600; font-size: 0.95rem;">{{ user.username }}</span>
+                    <form action="{% url 'logout' %}" method="post" style="margin: 0;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger" style="padding: 0.5rem 1.25rem; font-size: 0.85rem; border-radius: 10px;">Logout</button>
+                    </form>
+                </div>
+{% else %}
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'register' %}" class="btn btn-primary" style="padding: 0.5rem 1.25rem;">Sign Up</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <main class="container">
+        {% block content %}
+        {% endblock %}
+    </main>
+</body>
+</html>

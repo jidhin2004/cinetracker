@@ -1,0 +1,48 @@
+{% extends 'movies/base.html' %}
+
+{% block title %}My Watchlist - CineTracker{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <h1>My Watchlist</h1>
+    <p style="color: var(--text-secondary);">Manage the movies you want to see.</p>
+</div>
+
+<div class="movie-grid">
+    {% for item in watchlist_items %}
+    <div class="movie-card">
+        <div class="movie-card-content" style="position: relative;">
+            <span class="status-badge status-{{ item.status }}" style="position: absolute; top: 1rem; right: 1rem; z-index: 10;">
+                {{ item.get_status_display }}
+            </span>
+            <div class="movie-year">{{ item.movie.release_year }}</div>
+            <h2 class="movie-title">
+                <a href="{% url 'movie_detail' item.movie.pk %}" style="color: inherit; text-decoration: none;">{{ item.movie.title }}</a>
+            </h2>
+            {% if item.notes %}
+                <p style="color: var(--text-secondary); font-style: italic; font-size: 0.9rem; margin-bottom: 1rem; border-left: 2px solid var(--accent-color); padding-left: 0.5rem;">
+                    "{{ item.notes|truncatechars:60 }}"
+                </p>
+            {% endif %}
+            <p class="movie-desc">{{ item.movie.description|truncatewords:15 }}</p>
+        </div>
+        
+        <div style="display: flex; gap: 0.5rem; flex-direction: column; margin-top: 1rem;">
+            <a href="{% url 'movie_detail' item.movie.pk %}" class="btn" style="text-align: center;">View Details</a>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                <a href="{% url 'edit_watchlist_item' item.pk %}" class="btn" style="text-align: center; background: rgba(56, 189, 248, 0.1); color: var(--accent-color);">Edit</a>
+                <form action="{% url 'remove_from_watchlist' item.movie.pk %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger" style="width: 100%;">Remove</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div style="grid-column: 1 / -1; text-align: center; padding: 5rem; background: var(--bg-secondary); border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.05);">
+        <h2 style="margin-bottom: 1.5rem;">Your watchlist is currently empty.</h2>
+        <a href="{% url 'movie_list' %}" class="btn btn-primary" style="padding: 1rem 2rem;">Explore Movies & Find Your Next Favorite</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

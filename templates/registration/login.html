@@ -1,0 +1,35 @@
+{% extends 'movies/base.html' %}
+
+{% block title %}Welcome Back - Login{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-title" style="text-align: center; margin-bottom: 2.5rem;">
+        <h2 style="font-size: 2.5rem; margin-bottom: 0.5rem; letter-spacing: -1px;">Welcome Back</h2>
+        <p style="color: var(--text-secondary); font-size: 1.1rem;">Sign in to manage your personalized watchlist.</p>
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next|default:'/' }}">
+        
+        {% for field in form %}
+        <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+                <div style="color: var(--danger); font-size: 0.85rem; margin-top: 0.25rem;">
+                    {{ field.errors.0 }}
+                </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.75rem; margin-top: 1rem;">Log In</button>
+    </form>
+    
+    <div class="auth-links">
+        Don't have an account? <a href="{% url 'register' %}">Sign Up</a>
+    </div>
+</div>
+{% endblock %}

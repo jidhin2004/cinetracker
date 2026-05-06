@@ -1,0 +1,21 @@
+{% extends 'movies/base.html' %}
+
+{% block title %}Delete Review - MovieWatch{% endblock %}
+
+{% block content %}
+<div class="card card-form" style="text-align: center;">
+    <h2 style="color: var(--danger); margin-bottom: 1rem;">Delete Review?</h2>
+    <p style="margin-bottom: 2rem; font-size: 1.1rem;">Are you sure you want to delete your review for "<strong>{{ review.movie.title }}</strong>"?</p>
+    <div style="text-align: left; background: rgba(255,255,255,0.05); padding: 1rem; border-radius: var(--radius); margin-bottom: 2rem;">
+        <p style="font-weight: bold; color: var(--primary-color);">★ {{ review.rating }}/5</p>
+        <p>{{ review.review_text }}</p>
+    </div>
+    <form method="post">
+        {% csrf_token %}
+        <div style="display: flex; gap: 1rem; justify-content: center;">
+            <button type="submit" class="btn btn-danger">Yes, Delete Review</button>
+            <a href="{% url 'movie_detail' review.movie.pk %}" class="btn">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
